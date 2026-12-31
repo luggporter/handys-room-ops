@@ -101,6 +101,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run codegen
       - run: npx playwright install --with-deps chromium
       - name: verify (smoke 는 DB 불필요 — 오프라인 격리)
         run: bash scripts/gate.sh --verify
