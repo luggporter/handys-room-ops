@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+# 커밋 정직성 훅 (PR4) — core.hooksPath=.githooks 로 활성(package.json prepare).
+# 커밋 메시지에 Verified-By / Unverified-Reason 트레일러를 요구한다.
+# 기본 observe(경고만). VERIFY_TRAILER_MODE=enforce 면 차단(2회 후 1회 escape).
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+exec node scripts/verification-gate.mjs "$1"

@@ -1,0 +1,17 @@
+query PreviewWork($roomIds: [Int!]!, $startDate: String!, $endDate: String!) {
+  previewWork(roomIds: $roomIds, startDate: $startDate, endDate: $endDate) {
+    room {
+      id
+      number
+      type
+    }
+    reservations {
+      id
+      roomId
+      guestName
+      checkIn
+      checkOut
+      status
+    }
+  }
+}

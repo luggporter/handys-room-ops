@@ -1,0 +1,5 @@
+mutation UpdateBlockStatus($id: Int!, $version: Int!, $status: String!) {
+  updateBlockStatus(id: $id, version: $version, status: $status) {
+    id
+  }
+}

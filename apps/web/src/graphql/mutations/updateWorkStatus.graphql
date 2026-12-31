@@ -1,0 +1,5 @@
+mutation UpdateWorkStatus($id: Int!, $version: Int!, $status: String!) {
+  updateWorkStatus(id: $id, version: $version, status: $status) {
+    id
+  }
+}

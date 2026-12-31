@@ -1,0 +1,15 @@
+mutation CreateBlock(
+  $roomId: Int!
+  $startDate: String!
+  $endDate: String!
+  $reason: String!
+) {
+  createBlock(
+    roomId: $roomId
+    startDate: $startDate
+    endDate: $endDate
+    reason: $reason
+  ) {
+    id
+  }
+}

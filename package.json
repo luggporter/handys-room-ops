@@ -1,0 +1,30 @@
+{
+  "name": "room-ops-workspace",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n API,WEB \"npm run dev -w api\" \"npm run dev -w web\"",
+    "build": "npm run build -w api && npm run build -w web",
+    "test": "npm run test -w api && npm run test -w web",
+    "codegen": "npm run codegen -w web",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:web": "npm run test -w web",
+    "type-check": "tsc --noEmit -p apps/api/tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "arch": "bash scripts/lint-arch.sh",
+    "probe": "node scripts/check-public-secrets.mjs --selftest",
+    "doctor": "node scripts/doctor.mjs",
+    "verify-gate": "node scripts/verification-gate.mjs",
+    "done-when": "node scripts/done-when.mjs",
+    "done-when:selftest": "node scripts/done-when.mjs --selftest",
+    "repro-check": "node scripts/repro-check.mjs",
+    "gate": "bash scripts/gate.sh",
+    "prepare": "git config core.hooksPath .githooks || true"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "prettier": "^3.10.3"
+  }
+}

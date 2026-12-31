@@ -1,0 +1,76 @@
+query Dashboard {
+  rooms {
+    id
+    number
+    type
+  }
+  reservations {
+    id
+    roomId
+    guestName
+    checkIn
+    checkOut
+    status
+  }
+  works {
+    id
+    kind
+    reason
+    startDate
+    endDate
+    status
+    version
+    createdAt
+    blocks {
+      id
+      roomId
+      room {
+        id
+        number
+        type
+      }
+      impacts {
+        id
+        active
+        status
+      }
+    }
+  }
+  blocks {
+    id
+    roomId
+    workId
+    startDate
+    endDate
+    reason
+    status
+    version
+    createdAt
+    room {
+      id
+      number
+      type
+    }
+    impacts {
+      id
+      status
+      version
+      active
+      reservation {
+        id
+        roomId
+        guestName
+        checkIn
+        checkOut
+        status
+      }
+      events {
+        id
+        status
+        note
+        actor
+        createdAt
+      }
+    }
+  }
+}

@@ -1,0 +1,98 @@
+type Room {
+  id: Int!
+  number: String!
+  type: String!
+}
+type Reservation {
+  id: Int!
+  roomId: Int!
+  guestName: String!
+  checkIn: String!
+  checkOut: String!
+  status: String!
+}
+type ActionEvent {
+  id: Int!
+  status: String!
+  note: String!
+  actor: String!
+  createdAt: String!
+}
+type Impact {
+  id: Int!
+  status: String!
+  version: Int!
+  active: Boolean!
+  reservation: Reservation!
+  events: [ActionEvent!]!
+}
+type RoomBlock {
+  id: Int!
+  roomId: Int!
+  workId: Int
+  startDate: String!
+  endDate: String!
+  reason: String!
+  status: String!
+  version: Int!
+  createdAt: String!
+  room: Room!
+  impacts: [Impact!]!
+}
+type WorkOrder {
+  id: Int!
+  kind: String!
+  reason: String!
+  startDate: String!
+  endDate: String!
+  status: String!
+  version: Int!
+  createdAt: String!
+  blocks: [RoomBlock!]!
+}
+type PreviewRoom {
+  room: Room!
+  reservations: [Reservation!]!
+}
+type Query {
+  rooms: [Room!]!
+  reservations: [Reservation!]!
+  blocks: [RoomBlock!]!
+  works: [WorkOrder!]!
+  previewWork(
+    roomIds: [Int!]!
+    startDate: String!
+    endDate: String!
+  ): [PreviewRoom!]!
+}
+type Mutation {
+  createWork(
+    roomIds: [Int!]!
+    kind: String!
+    startDate: String!
+    endDate: String!
+    reason: String!
+  ): WorkOrder!
+  updateWorkStatus(id: Int!, version: Int!, status: String!): WorkOrder!
+  createBlock(
+    roomId: Int!
+    startDate: String!
+    endDate: String!
+    reason: String!
+  ): RoomBlock!
+  updateBlock(
+    id: Int!
+    version: Int!
+    startDate: String!
+    endDate: String!
+    reason: String!
+  ): RoomBlock!
+  updateBlockStatus(id: Int!, version: Int!, status: String!): RoomBlock!
+  updateImpact(
+    id: Int!
+    version: Int!
+    status: String!
+    note: String!
+    actor: String!
+  ): Impact!
+}

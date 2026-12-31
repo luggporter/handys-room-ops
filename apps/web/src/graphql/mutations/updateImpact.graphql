@@ -1,0 +1,17 @@
+mutation UpdateImpact(
+  $id: Int!
+  $version: Int!
+  $status: String!
+  $note: String!
+  $actor: String!
+) {
+  updateImpact(
+    id: $id
+    version: $version
+    status: $status
+    note: $note
+    actor: $actor
+  ) {
+    id
+  }
+}

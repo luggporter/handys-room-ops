@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# depless 커밋 그물 — husky/lint-staged 불필요. core.hooksPath=.githooks 로 활성(package.json prepare).
+# 우회(--no-verify) 금지. 실패하면 커밋되지 않는다.
+set -uo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# 1) 타입 검사 (api + web)
+npm run --silent type-check || { echo "❌ type-check 실패"; exit 1; }
+
+# 2) 경계 규칙
+bash scripts/lint-arch.sh || exit 1
+
+# 3) 스테이징된 파일 포맷 검사 (prettier)
+staged=$(git diff --cached --name-only --diff-filter=ACM \
+  -- '*.ts' '*.tsx' '*.js' '*.jsx' '*.mjs' '*.cjs' '*.json' '*.md' '*.graphql' 2>/dev/null || true)
+if [ -n "$staged" ]; then
+  echo "$staged" | xargs npx --no-install prettier --check \
+    || { echo "❌ 포맷 위반 (npm run format 로 수정 후 재스테이징)"; exit 1; }
+fi
+
+# 4) 시크릿 스캔 (스테이징된 변경만)
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks git --staged --redact --no-banner --exit-code 1 \
+    || { echo "❌ 스테이징에 시크릿"; exit 1; }
+else
+  echo "⚠️ gitleaks 미설치 — 스테이징 시크릿 스캔 생략(CI 가 막음)"
+fi
+
+echo "✅ pre-commit 통과"

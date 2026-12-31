@@ -1,0 +1,111 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [verify-system, develop]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    name: 정적 검사 (type-check · arch · probe · format · gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run codegen
+      - run: npm run type-check
+      - run: npm run arch
+      - run: npm run probe
+      - run: npm run format:check
+      - name: gitleaks (secret 스캔 — 로컬 미설치라 CI 가 강제)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  unit:
+    name: 단위 테스트 (api)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test -w api
+
+  integration:
+    name: 격리 통합 (throwaway MySQL — 데모 볼륨 아님)
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: room_ops_ci
+          MYSQL_USER: roomops_ci
+          MYSQL_PASSWORD: roomops_ci
+          MYSQL_ROOT_PASSWORD: ci_root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h localhost"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_NAME: room_ops_ci
+      DB_USER: roomops_ci
+      DB_PASSWORD: roomops_ci
+      PORT: 4407
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: seed (격리 DB 에 데모 데이터 — TypeORM synchronize 로 스키마 자동생성)
+        run: npm run seed:demo -w api
+      - name: API 기동 (백그라운드)
+        run: |
+          npm run start:prod -w api &
+          echo $! > /tmp/api.pid
+          for i in $(seq 1 60); do
+            curl -s -o /dev/null http://127.0.0.1:4407/graphql && break
+            sleep 1
+          done
+      - name: 통합 검증 (작업 등록 → 영향 예약 → 조치 저장의 실제 부작용)
+        run: npm run test:integration -w api
+      - name: API 종료
+        if: always()
+        run: kill "$(cat /tmp/api.pid)" 2>/dev/null || true
+
+  verify:
+    name: verify 스킬 (오프라인 격리 스모크 + 증거)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: verify (smoke 는 DB 불필요 — 오프라인 격리)
+        run: bash scripts/gate.sh --verify
+      - name: 증거 업로드 (실패 시에도 — 단 raw .har 는 gitignore 로 제외)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-evidence
+          path: .verify-out/
+          if-no-files-found: ignore

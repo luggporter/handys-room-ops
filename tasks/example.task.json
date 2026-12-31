@@ -1,0 +1,10 @@
+{
+  "id": "block-overlap-rule",
+  "done_when": [
+    { "repro": true },
+    { "test": "숙박과 중지 기간이 겹치는 경우" },
+    { "suite": "changed" }
+  ],
+  "frozen": ["apps/api/src/domain.ts"],
+  "hidden": ["apps/api/src/domain.test.ts"]
+}

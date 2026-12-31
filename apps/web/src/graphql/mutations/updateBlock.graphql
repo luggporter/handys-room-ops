@@ -1,0 +1,17 @@
+mutation UpdateBlock(
+  $id: Int!
+  $version: Int!
+  $startDate: String!
+  $endDate: String!
+  $reason: String!
+) {
+  updateBlock(
+    id: $id
+    version: $version
+    startDate: $startDate
+    endDate: $endDate
+    reason: $reason
+  ) {
+    id
+  }
+}

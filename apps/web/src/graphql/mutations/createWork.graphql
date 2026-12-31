@@ -1,0 +1,17 @@
+mutation CreateWork(
+  $roomIds: [Int!]!
+  $kind: String!
+  $startDate: String!
+  $endDate: String!
+  $reason: String!
+) {
+  createWork(
+    roomIds: $roomIds
+    kind: $kind
+    startDate: $startDate
+    endDate: $endDate
+    reason: $reason
+  ) {
+    id
+  }
+}
