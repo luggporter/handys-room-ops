@@ -1,6 +1,8 @@
 name: CI
 
 on:
+  push:
+    branches: [verify-system, develop]
   pull_request:
     branches: [verify-system, develop]
 
@@ -73,8 +75,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: seed (격리 DB 에 데모 데이터 — TypeORM synchronize 로 스키마 자동생성)
-        run: npm run seed:demo -w api
+      - name: build api (start:prod 는 dist 필요 · 시드는 API 기동 시 빈 DB 자동시드)
+        run: npm run build -w api
       - name: API 기동 (백그라운드)
         run: |
           npm run start:prod -w api &
@@ -99,6 +101,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: npm run codegen
       - run: npx playwright install --with-deps chromium
       - name: verify (smoke 는 DB 불필요 — 오프라인 격리)
         run: bash scripts/gate.sh --verify
@@ -107,5 +110,6 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: verify-evidence
-          path: .verify-out/
-          if-no-files-found: ignore
+          path: .verify-out
+          include-hidden-files: true
+          if-no-files-found: error

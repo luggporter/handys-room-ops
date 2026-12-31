@@ -20,7 +20,13 @@
     "done-when": "node scripts/done-when.mjs",
     "done-when:selftest": "node scripts/done-when.mjs --selftest",
     "repro-check": "node scripts/repro-check.mjs",
+    "repro-gate": "node scripts/repro-gate.mjs",
+    "evaluate": "node scripts/evaluate.mjs",
+    "merge-decision:test": "node --test scripts/merge-decision.test.mjs",
+    "fix-forward": "node scripts/fix-forward.mjs",
+    "verify:unit": "node --test scripts/merge-decision.test.mjs && node scripts/done-when.mjs --selftest && node scripts/check-public-secrets.mjs --probe",
     "gate": "bash scripts/gate.sh",
+    "ship": "bash scripts/open-pr.sh",
     "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {

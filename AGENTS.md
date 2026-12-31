@@ -11,7 +11,7 @@
 2. bash scripts/gate.sh          (화면/유저플로우에 영향이면 --verify 추가)
 3. 🔴 FAIL? → 근본 원인 수정 후 2로 (증상 덮기 금지, 반복)
 4. 🟢 PASS 시에만 git commit     (pre-commit 이 한 번 더 막는다)
-5. push → PR (base = verify-system 통합 브랜치, develop/main 직접 금지)
+5. npm run ship (push + PR 자동 생성·갱신, base = verify-system. 없으면 생성, 있으면 멱등 갱신. develop/main/verify-system 에선 거부)
 6. CI 가 ②③ 재실행
 7. 사람 리뷰 · 머지
 ```
