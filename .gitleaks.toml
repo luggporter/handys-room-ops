@@ -1,0 +1,18 @@
+title = "handys-room-ops gitleaks"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "로컬 데모 전용 가짜 자격증명과 빌드 산출물 (실 시크릿 아님). docker-compose.yml·.env.example 의 roomops/localroot 는 공개 로컬 데모 값."
+paths = [
+  '''node_modules''',
+  '''\.next''',
+  '''dist''',
+  '''\.verify-out''',
+  '''package-lock\.json''',
+]
+regexes = [
+  '''roomops''',
+  '''localroot''',
+]
